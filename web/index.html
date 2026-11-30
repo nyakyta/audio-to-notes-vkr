@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Audio to Notes</title>
+  <style>body{font:16px system-ui,sans-serif;max-width:680px;margin:3rem auto;padding:0 1rem}label{display:block;margin:1rem 0}button{padding:.6rem 1rem}#status{white-space:pre-wrap}</style>
+</head>
+<body>
+  <h1>Извлечение нот мелодии</h1>
+  <p>Локальная демонстрация ВКР. Аудио не отправляется в сеть; сервер доступен только на этом компьютере.</p>
+  <label>WAV-файл <input id="audio" type="file" accept="audio/wav,.wav"></label>
+  <label>Режим <select id="engine"><option value="basic-pitch">Basic Pitch + постобработка</option><option value="baseline">Baseline без ML</option></select></label>
+  <button id="run">Получить ноты</button>
+  <p id="status"></p>
+  <script>
+    document.querySelector('#run').onclick = async () => {
+      const file = document.querySelector('#audio').files[0], status = document.querySelector('#status');
+      if (!file) { status.textContent = 'Выберите WAV-файл.'; return; }
+      status.textContent = 'Обработка…';
+      try {
+        const engine = document.querySelector('#engine').value;
+        const response = await fetch('/api/transcribe?engine=' + encodeURIComponent(engine), {method:'POST', headers:{'Content-Type':'audio/wav','X-Filename':file.name}, body:file});
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        status.innerHTML = `Найдено нот: ${data.notes}<br><a href="${data.midi}">Скачать MIDI</a><br><a href="${data.musicxml}">Скачать MusicXML</a>`;
+      } catch (error) { status.textContent = 'Ошибка: ' + error.message; }
+    };
+  </script>
+</body>
+</html>

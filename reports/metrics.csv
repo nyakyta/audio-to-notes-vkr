@@ -1,0 +1,3 @@
+configuration,dataset,tracks,metric_protocol,precision,recall,f1_onset_only,inference_time_seconds_per_track,status,source
+Baseline BasicPitch,MAESTRO,5,onset-only exact tolerance not preserved in supplied results,0.705,0.700,0.697,19.76,reported,"Provided comparison document"
+BasicPitch postprocessing MusicXML,MAESTRO,5,onset-only exact tolerance not preserved in supplied results,0.761,0.564,0.642,17.18,reported,"Provided comparison document"

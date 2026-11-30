@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Data, models, intermediate artifacts
+data/raw/
+data/processed/
+experiments/maestro_5.csv
+models/
+checkpoints/
+weights/
+outputs/
+runs/
+wandb/
+mlruns/
+
+# Large audio and generated notation (commit only deliberate, licensed examples)
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.mid
+*.midi
+*.musicxml
+*.mxl
+
+# OS and IDE
+.DS_Store
+.idea/
+.vscode/

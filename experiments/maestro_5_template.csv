@@ -1,0 +1,6 @@
+track_id,audio_path,midi_path
+track_01,../data/raw/track_01.wav,../data/raw/track_01.mid
+track_02,../data/raw/track_02.wav,../data/raw/track_02.mid
+track_03,../data/raw/track_03.wav,../data/raw/track_03.mid
+track_04,../data/raw/track_04.wav,../data/raw/track_04.mid
+track_05,../data/raw/track_05.wav,../data/raw/track_05.mid
