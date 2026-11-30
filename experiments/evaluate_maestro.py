@@ -10,6 +10,8 @@ import pretty_midi
 
 from experiments.evaluate import score
 from src.basic_pitch_backend import transcribe_with_basic_pitch
+from src.postprocess import select_melody
+from src.transcription import Note
 
 
 def resolve(base: Path, value: str) -> Path:
@@ -17,9 +19,16 @@ def resolve(base: Path, value: str) -> Path:
     return path if path.is_absolute() else (base / path).resolve()
 
 
-def reference_notes(path: Path):
+def reference_notes(path: Path, mode: str):
     midi = pretty_midi.PrettyMIDI(str(path))
-    return [(note.start, note.pitch) for instrument in midi.instruments for note in instrument.notes]
+    notes = [
+        Note(note.pitch, note.start, note.end)
+        for instrument in midi.instruments
+        for note in instrument.notes
+    ]
+    if mode == "upper-voice":
+        notes = select_melody(notes)
+    return [(note.start, note.pitch) for note in notes]
 
 
 def load_manifest(path: Path):
@@ -43,6 +52,10 @@ def main() -> None:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--tolerance", type=float, default=0.05, help="Допуск onset в секундах")
+    parser.add_argument(
+        "--reference-mode", choices=("all", "upper-voice"), default="all",
+        help="all: все ноты MIDI; upper-voice: верхний голос как proxy-эталон мелодии",
+    )
     args = parser.parse_args()
     if args.tolerance <= 0:
         parser.error("Допуск должен быть больше нуля")
@@ -59,7 +72,7 @@ def main() -> None:
         notes = transcribe_with_basic_pitch(audio)
         elapsed = time.perf_counter() - started
         predicted = [(note.start, note.pitch) for note in notes]
-        reference = reference_notes(midi)
+        reference = reference_notes(midi, args.reference_mode)
         tp, fp, fn, precision, recall, f1 = score(predicted, reference, args.tolerance)
         results.append({"track_id": row["track_id"], "predicted_notes": len(predicted), "reference_notes": len(reference), "tp": tp, "fp": fp, "fn": fn, "precision": f"{precision:.6f}", "recall": f"{recall:.6f}", "f1_onset_only": f"{f1:.6f}", "inference_seconds": f"{elapsed:.3f}"})
         all_predicted.extend(predicted)
@@ -67,7 +80,7 @@ def main() -> None:
         print(f"{row['track_id']}: F1={f1:.3f}, время={elapsed:.2f} с")
     tp, fp, fn, precision, recall, f1 = score(all_predicted, all_reference, args.tolerance)
     mean_time = sum(float(item["inference_seconds"]) for item in results) / len(results)
-    summary = [{"tracks": len(results), "tolerance_seconds": args.tolerance, "tp": tp, "fp": fp, "fn": fn, "precision": f"{precision:.6f}", "recall": f"{recall:.6f}", "f1_onset_only": f"{f1:.6f}", "mean_inference_seconds": f"{mean_time:.3f}"}]
+    summary = [{"tracks": len(results), "reference_mode": args.reference_mode, "tolerance_seconds": args.tolerance, "tp": tp, "fp": fp, "fn": fn, "precision": f"{precision:.6f}", "recall": f"{recall:.6f}", "f1_onset_only": f"{f1:.6f}", "mean_inference_seconds": f"{mean_time:.3f}"}]
     args.output_dir.mkdir(parents=True, exist_ok=True)
     write_csv(args.output_dir / "per_track.csv", results, results[0].keys())
     write_csv(args.output_dir / "summary.csv", summary, summary[0].keys())

@@ -70,7 +70,8 @@ python3 -m src.cli examples/test_tone.wav --engine baseline --output-dir outputs
 ```bash
 .venv/bin/python -m experiments.evaluate_maestro \
   --manifest experiments/maestro_5.csv \
-  --output-dir reports/recheck
+  --output-dir reports/recheck \
+  --reference-mode upper-voice
 ```
 
 Для автоматической загрузки небольшой выборки MAESTRO v3 можно использовать:
@@ -81,9 +82,11 @@ python3 -m src.cli examples/test_tone.wav --engine baseline --output-dir outputs
 
 Скрипт выбирает пять самых коротких треков из test split и скачивает только эти WAV/MIDI-пары, а не весь архив.
 
-Скрипт сохранит показатели по каждому треку и общую таблицу. По умолчанию используется onset-only сравнение с допуском 0,05 с. Если при прежнем эксперименте применялся другой допуск, его нужно указать через `--tolerance` и записать в отчёт.
+Скрипт сохранит показатели по каждому треку и общую таблицу. Для задачи извлечения мелодии рекомендуется `--reference-mode upper-voice`: из эталонного MIDI выбирается верхний голос. Это воспроизводимый proxy-эталон, а не ручная разметка мелодии. Режим `all` сравнивает с полной полифонической партией и нужен для отдельного анализа. По умолчанию используется onset-only сравнение с допуском 0,05 с.
 
 Результат первого повторного запуска сохранён в [reports/recheck](reports/recheck/README.md). Он относится к новой выборке из test split и не заменяет таблицу предыдущего эксперимента.
+
+Оценка по верхнему голосу как proxy-эталону мелодии сохранена в [reports/recheck-melody](reports/recheck-melody/README.md). Её F1 onset-only равен 0,501527 на пяти треках; этот результат также нельзя интерпретировать как оценку полной полифонической транскрипции.
 
 ## Данные
 

@@ -26,10 +26,11 @@
 .venv/bin/python -m experiments.evaluate_maestro \
   --manifest experiments/maestro_5.csv \
   --output-dir reports/recheck \
-  --tolerance 0.05
+  --tolerance 0.05 \
+  --reference-mode upper-voice
 ```
 
-Результат сохраняется в двух файлах: `per_track.csv` и `summary.csv`. Время считается только для транскрипции одного трека. Скрипт сравнивает onset и высоту ноты; offset в оценку не входит.
+Результат сохраняется в двух файлах: `per_track.csv` и `summary.csv`. Время считается только для транскрипции одного трека. Скрипт сравнивает onset и высоту ноты; offset в оценку не входит. Режим `upper-voice` формирует proxy-эталон мелодии из верхнего голоса MIDI. Для сравнения со всей фортепианной партией используйте `--reference-mode all`.
 
 ## Ранее полученные результаты
 
