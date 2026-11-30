@@ -1,0 +1,2 @@
+tracks,reference_mode,tolerance_seconds,onset_threshold,frame_threshold,minimum_note_length_ms,melodia_trick,tp,fp,fn,precision,recall,f1_onset_only,mean_inference_seconds
+5,upper-voice,0.05,0.55,0.3,60.0,False,1603,558,1753,0.741786,0.477652,0.581113,0.848

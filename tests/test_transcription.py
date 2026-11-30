@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from src.basic_pitch_backend import transcribe_with_basic_pitch
 from src.export import write_midi
 from src.postprocess import filter_and_merge, select_melody
 from src.web import safe_filename
@@ -28,6 +29,10 @@ class TranscriptionTests(unittest.TestCase):
         merged = filter_and_merge([Note(60, 0.0, 0.10), Note(60, 0.12, 0.25), Note(67, 0.12, 0.30)])
         melody = select_melody(merged)
         self.assertEqual(melody[-1].pitch, 67)
+
+    def test_basic_pitch_rejects_invalid_threshold(self):
+        with self.assertRaises(ValueError):
+            transcribe_with_basic_pitch(Path("unused.wav"), onset_threshold=0)
 
     def test_upload_name_is_limited_to_wav(self):
         self.assertEqual(safe_filename("../../melody.wav"), "melody.wav")

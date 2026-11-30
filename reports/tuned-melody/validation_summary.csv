@@ -1,0 +1,3 @@
+configuration,split,tracks,reference_mode,tolerance_seconds,onset_threshold,frame_threshold,minimum_note_length_ms,melodia_trick,precision,recall,f1_onset_only
+Basic Pitch default,validation,5,upper-voice,0.05,0.50,0.30,127.7,True,0.647148,0.292943,0.403318
+Tuned Basic Pitch,validation,5,upper-voice,0.05,0.55,0.30,60.0,False,0.737272,0.403787,0.521797
